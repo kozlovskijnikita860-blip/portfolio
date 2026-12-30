@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0e13">
+<title>YourCoach — скаутинг соперников FACEIT CS2</title>
+<style>
+  :root{
+    --bg:#0b0e13; --bg2:#10141c; --card:#151b26; --line:#232c3b;
+    --accent:#ff6b35; --accent2:#ff9557; --good:#4ade80; --warn:#fbbf24; --bad:#f87171;
+    --text:#e8ecf3; --muted:#8b95a7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#05070a;color:var(--text);height:100vh;display:flex;justify-content:center;overflow:hidden}
+  .phone{width:100%;max-width:400px;height:100%;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(0,0,0,.6)}
+
+  /* статусбар */
+  .statusbar{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:11px;color:var(--muted);flex-shrink:0}
+  .statusbar .icons{letter-spacing:2px}
+
+  /* контент-зона */
+  .content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+
+  .screen{display:none;padding:8px 16px 90px}
+  .screen.active{display:block}
+
+  /* === ШАПКА ПРИЛОЖЕНИЯ === */
+  .appbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+  .logo{font-weight:800;font-size:17px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+  .logo span{color:var(--accent)}
+  .avatar-me{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#222b3d,#31405c);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+
+  /* === ЛОГИН === */
+  .login-hero{text-align:center;padding:44px 8px 10px}
+  .login-hero h1{font-size:26px;line-height:1.2;margin-bottom:14px}
+  .login-hero h1 em{font-style:normal;color:var(--accent)}
+  .login-hero .lead{color:var(--muted);font-size:13.5px;line-height:1.55;margin-bottom:26px}
+  .btn{cursor:pointer;border:none;border-radius:12px;font-weight:700;font-size:14px;font-family:inherit;transition:.15s}
+  .btn-faceit{background:#ff5500;color:#fff;padding:13px 22px;width:100%}
+  .btn-faceit:active{transform:scale(.97)}
+  .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);padding:11px 16px;width:100%}
+
+  .feats{margin-top:30px;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+  .feat .ic{font-size:24px;flex-shrink:0}
+  .feat h3{font-size:14px;margin-bottom:5px}
+  .feat p{color:var(--muted);font-size:12px;line-height:1.5}
+
+  /* === ПОИСК МАТЧА === */
+  .searching{text-align:center;padding:70px 20px}
+  .searching .radar-sweep{width:120px;height:120px;margin:0 auto 22px;border-radius:50%;border:2px solid var(--line);position:relative;overflow:hidden}
+  .searching .radar-sweep::before{content:'';position:absolute;inset:0;background:conic-gradient(from 0deg, rgba(255,107,53,.55), transparent 70deg);animation:sweep 1.6s linear infinite}
+  @keyframes sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .searching .radar-sweep::after{content:'';position:absolute;left:50%;top:50%;width:2px;height:60px;background:var(--accent);transform-origin:top;animation:sweep 1.6s linear infinite;border-radius:2px}
+  .searching h2{font-size:18px;margin-bottom:8px}
+  .searching p{color:var(--muted);font-size:12.5px}
+  .searching .demos{margin-top:14px;font-size:13px;color:var(--text)}
+  .searching .demos b{color:var(--accent2)}
+
+  /* === ЭКРАН МАТЧА === */
+  .live-bar{display:flex;align-items:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--good);animation:pulse 1.5s infinite;flex-shrink:0}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.5)}50%{box-shadow:0 0 0 6px rgba(74,222,128,0)}}
+  .live-bar h2{font-size:17px}
+  .map-chip{color:var(--muted);font-size:11.5px;background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:8px;white-space:nowrap}
+  .scout-title{font-size:12px;color:var(--muted);margin:6px 0 14px}
+  .scout-title b{color:var(--text)}
+
+  .enemy{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden;cursor:pointer;transition:.15s}
+  .enemy:active{transform:scale(.985);border-color:var(--accent)}
+  .enemy .lvl{position:absolute;top:12px;right:12px;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:10.5px;font-weight:700;color:var(--accent2)}
+  .e-head{display:flex;gap:12px;margin-bottom:12px}
+  .e-ava{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;background:linear-gradient(135deg,#222b3d,#31405c);flex-shrink:0}
+  .e-name{font-weight:700;font-size:14.5px}
+  .e-sub{color:var(--muted);font-size:11px;margin-top:3px}
+  .e-sub b{color:var(--text)}
+
+  .radar{position:relative;height:150px;border-radius:12px;background:
+    radial-gradient(circle at 60% 30%, rgba(255,107,53,.08), transparent 55%),
+    linear-gradient(135deg,#0d1119,#141a26);border:1px solid var(--line);margin-bottom:11px;overflow:hidden}
+  .radar .zone{position:absolute;bottom:8px;left:8px;font-size:9px;color:var(--muted);border:1px solid var(--line);padding:2px 7px;border-radius:6px;background:rgba(11,14,19,.7)}
+  .map-name{position:absolute;top:8px;right:8px;font-size:9.5px;color:var(--muted)}
+  .spot{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);animation:appear .5s;cursor:pointer}
+  .spot.cold{border-color:#3b6ea5}
+  .spot.warm{border-color:var(--warn)}
+  .spot.hot{border-color:var(--bad)}
+  .spot:active::after{content:attr(data-tip);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:9.5px;background:#000c;color:#fff;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  @keyframes appear{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .nades{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .nade{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:10.5px;color:var(--muted)}
+  .nade b{color:var(--text)}
+  .nade .t{color:var(--accent2);font-weight:700}
+
+  .habits{font-size:12px;color:var(--muted);line-height:1.55}
+  .habits b{color:var(--text)}
+  .habits li{margin:4px 0 4px 15px}
+  .concl{margin-top:10px;background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.25);border-radius:10px;padding:9px 11px;font-size:11.5px;color:var(--accent2);line-height:1.45}
+
+  /* === НИЖНЕЕ МЕНЮ === */
+  .bottom-nav{position:absolute;bottom:0;left:0;right:0;background:rgba(16,20,28,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));flex-shrink:0}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:var(--muted);cursor:pointer;padding:4px 12px;border-radius:10px;transition:.15s;user-select:none}
+  .nav-item .ni{font-size:19px}
+  .nav-item.active{color:var(--accent)}
+  .nav-item.active .ni{filter:drop-shadow(0 0 6px rgba(255,107,53,.6))}
+  .nav-item:active{transform:scale(.92)}
+
+  /* оверлей подписки */
+  .sub-overlay{position:absolute;inset:0;background:rgba(5,7,10,.82);backdrop-filter:blur(6px);display:none;align-items:flex-end;z-index:30}
+  .sub-overlay.show{display:flex}
+  .sub-sheet{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));width:100%}
+  .sub-sheet h3{font-size:18px;margin-bottom:8px;text-align:center}
+  .sub-sheet .price{font-size:30px;font-weight:800;color:var(--accent);text-align:center;margin:12px 0 4px}
+  .sub-sheet .per{text-align:center;color:var(--muted);font-size:12px;margin-bottom:16px}
+  .sub-sheet ul{list-style:none;margin:14px 0 20px}
+  .sub-sheet li{font-size:12.5px;color:var(--muted);margin:9px 0;display:flex;gap:9px;align-items:center}
+  .sub-sheet li b{color:var(--text)}
+  .sub-sheet .close-sub{margin-top:10px}
+
+  .toast{position:absolute;bottom:88px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--card);border:1px solid var(--accent);color:var(--text);padding:11px 20px;border-radius:12px;font-size:12.5px;opacity:0;transition:.3s;z-index:50;white-space:nowrap;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span id="clock">21:47</span><span class="icons">▮▮ ▲ 🔋</span></div>
+
+  <div class="appbar">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 2 L35 7 V19 C35 28.5 28.6 35.4 20 38 C11.4 35.4 5 28.5 5 19 V7 Z" fill="#151b26" stroke="#ff6b35" stroke-width="2.5"/>
+        <circle cx="20" cy="18" r="6.5" stroke="#ff6b35" stroke-width="2.5" fill="none"/>
+        <circle cx="20" cy="18" r="2" fill="#ff6b35"/>
+        <path d="M20 6 V11 M20 25 V30 M8 18 H13 M27 18 H32" stroke="#ff9557" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      YOUR<span>COACH</span>
+    </div>
+    <div class="avatar-me" id="me-ava" style="display:none">N</div>
+  </div>
+
+  <div class="content">
+    <!-- ЭКРАН: ЛОГИН -->
+    <div class="screen active" id="screen-login">
+      <div class="login-hero">
+        <div style="margin-bottom:18px">
+          <svg width="74" height="74" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2 L35 7 V19 C35 28.5 28.6 35.4 20 38 C11.4 35.4 5 28.5 5 19 V7 Z" fill="#151b26" stroke="#ff6b35" stroke-width="2"/>
+            <circle cx="20" cy="18" r="6.5" stroke="#ff6b35" stroke-width="2" fill="none"/>
+            <circle cx="20" cy="18" r="2" fill="#ff6b35"/>
+            <path d="M20 6 V11 M20 25 V30 M8 18 H13 M27 18 H32" stroke="#ff9557" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Знай соперников <em>до первого раунда</em></h1>
+        <p class="lead">YourCoach анализирует последние матчи соперников на FACEIT и показывает их привычные позиции, тайминги гранат и слабые места.</p>
+        <button class="btn btn-faceit" onclick="login()">🎮 Войти через FACEIT</button>
+      </div>
+      <div class="feats">
+        <div class="feat"><div class="ic">🎯</div><div><h3>Привычные позиции</h3><p>Карта-heatmap: где соперник играет чаще всего на этой карте</p></div></div>
+        <div class="feat"><div class="ic">💨</div><div><h3>Тайминги гранат</h3><p>На какой секунде соперник кидает смок или молотов</p></div></div>
+        <div class="feat"><div class="ic">🧠</div><div><h3>Подсказка «как контрить»</h3><p>Короткий вывод по каждому из 5 соперников перед матчем</p></div></div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН: ПОИСК/АНАЛИЗ -->
+    <div class="screen" id="screen-load">
+      <div class="searching">
+        <div class="radar-sweep"></div>
+        <h2>Матч найден!</h2>
+        <p>Собираем профили 5 соперников</p>
+        <p class="demos">Скачано дем: <b id="demos-count">12</b> / 150</p>
+        <p id="load-step" style="margin-top:6px">Читаем их последние игры на de_mirage…</p>
+      </div>
+    </div>
+
+    <!-- ЭКРАН: ПОИСК ИГРОКА (реальный FACEIT API) -->
+  <div class="screen" id="screen-search">
+    <div style="padding:14px 0 6px">
+      <h2 style="font-size:19px;margin-bottom:4px">🔍 Поиск игрока</h2>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Введи ник соперника с FACEIT — покажем его уровень и ELO (реальные данные)</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <input id="search-input" type="text" placeholder="Например: wex1" style="flex:1;background:var(--bg2);border:1.5px solid var(--line);color:var(--text);padding:12px 14px;border-radius:12px;font-size:14px;outline:none;font-family:inherit" onkeydown="if(event.key==='Enter')searchPlayer()">
+        <button class="btn btn-faceit" style="width:auto" onclick="searchPlayer()">Найти</button>
+      </div>
+      <div id="search-result"></div>
+      <div style="margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:11.5px;color:var(--muted);line-height:1.5">
+        ℹ️ Поиск работает напрямую через FACEIT API (с CORS-прокси для локальной версии). Это первый реальный модуль YourCoach — дальше подключим историю матчей и heatmap позиций.
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН: МАТЧ -->
+    <div class="screen" id="screen-match">
+      <div class="live-bar">
+        <div class="live-dot"></div>
+        <h2>Матч · Скаутинг</h2>
+        <span class="map-chip">🗺 de_mirage · 5v5</span>
+      </div>
+      <p class="scout-title">Команда соперников · анализ последних <b>30 игр на этой карте</b></p>
+      <div id="enemies"></div>
+    </div>
+  </div>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none">
+    <div class="nav-item active" onclick="gotoScreen('screen-match');setNav(this)"><span class="ni">🎯</span>Матч</div>
+    <div class="nav-item" onclick="gotoScreen('screen-search');setNav(this)"><span class="ni">🔍</span>Поиск</div>
+    <div class="nav-item" onclick="toast('История твоих матчей — следующий экран в разработке')"><span class="ni">📊</span>История</div>
+    <div class="nav-item" onclick="openSub()"><span class="ni">⭐</span>Подписка</div>
+  </div>
+
+  <!-- ЛИСТ ПОДПИСКИ -->
+  <div class="sub-overlay" id="sub-overlay" onclick="closeSub(event)">
+    <div class="sub-sheet">
+      <h3>YourCoach Premium</h3>
+      <div class="price">349 ₽</div>
+      <div class="per">в месяц · отмена в любой момент</div>
+      <ul>
+        <li>✅ <b>Скаутинг 5 соперников</b> перед каждым матчем</li>
+        <li>✅ Heatmap позиций и тайминги гранат</li>
+        <li>✅ Подсказки «как контрить» каждого</li>
+        <li>✅ История и прогресс твоих матчей</li>
+      </ul>
+      <button class="btn btn-faceit" onclick="toast('Здесь будет оплата: ЮKassa / Telegram Payments 💳')">Оформить подписку</button>
+      <button class="btn btn-ghost close-sub" onclick="closeSub(event)">Позже</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const enemies = [
+  { nick:'s1mple_pasha', elo:2410, lvl:10, kd:1.18, maps:143,
+    zones:[{x:62,y:34,tip:'A сайт · 61%',type:'hot'},{x:55,y:42,tip:'Ковры · 28%',type:'warm'},{x:30,y:60,tip:'Мид · 11%',type:'cold'}],
+    nades:[{n:'Смок на кат',t:'1:35'},{n:'Молотов ковры',t:'1:22'},{n:'Флеш вход',t:'1:18'}],
+    habits:['Играет <b>A в 61%</b> раундов, старт — под коврами','После входа отходит в <b>джангл</b> в 7/10 раундов'],
+    concl:'Контрить: молотов на ковры на 1:25 и играй от джангла.' },
+  { nick:'MirageKing', elo:2280, lvl:10, kd:1.05, maps:200,
+    zones:[{x:33,y:55,tip:'Мид · 47%',type:'hot'},{x:24,y:70,tip:'B апартаменты · 33%',type:'warm'},{x:58,y:40,tip:'A рампа · 20%',type:'cold'}],
+    nades:[{n:'Смок топ-мид',t:'1:40'},{n:'Флеш кат',t:'1:30'}],
+    habits:['Классический <b>мид-контроль</b> в 47% раундов','Пушит <b>B через апартаменты</b> при смоке на миде'],
+    concl:'Контрить: флейм на выход из апартаментов — он заходит по таймингу.' },
+  { nick:'kAshaRUS', elo:2150, lvl:9, kd:0.94, maps:121,
+    zones:[{x:25,y:68,tip:'B сайт · 55%',type:'hot'},{x:35,y:58,tip:'Мид · 30%',type:'warm'},{x:60,y:36,tip:'A · 15%',type:'cold'}],
+    nades:[{n:'Молотов оттиск',t:'1:44'},{n:'Смок-фек',t:'1:15'}],
+    habits:['Якорь <b>B</b>: держит фек в 55% раундов','Молотов на оттиск — <b>каждый</b> раунд'],
+    concl:'Контрить: молотов прилетает на 1:44 — обходи чуть позже.' },
+  { nick:'awp_or_die', elo:2600, lvl:10, kd:1.31, maps:187,
+    zones:[{x:60,y:32,tip:'Палас A · 44%',type:'hot'},{x:56,y:44,tip:'Ковры · 31%',type:'warm'},{x:30,y:58,tip:'Мид · 25%',type:'cold'}],
+    nades:[{n:'AWP-задержка',t:'1:52'},{n:'Флеш союзника',t:'1:36'}],
+    habits:['AWP-ер: <b>палас/ковры</b> в 75% раундов','Пассив 30 сек, затем <b>агр</b>'],
+    concl:'Контрить: фейк на A — он падает в мид на 0:50.' },
+  { nick:'D0ktor', elo:2020, lvl:8, kd:1.02, maps:96,
+    zones:[{x:45,y:50,tip:'Разведка · 40%',type:'hot'},{x:62,y:35,tip:'A · 35%',type:'warm'},{x:25,y:66,tip:'B · 25%',type:'cold'}],
+    nades:[{n:'Смок мид',t:'1:38'},{n:'Флеш-поп',t:'1:20'}],
+    habits:['Играет <b>через разведку</b> — rotate под инфу','Слабые <b>клатчи 1v3+</b> — 18% побед'],
+    concl:'Контрить: в клатче дави его — 1v3 он почти не выигрывает.' }
+];
+
+function login(){
+  gotoScreen('screen-load');
+  document.getElementById('me-ava').style.display = 'flex';
+  let n = 12;
+  const steps = ['Читаем их последние игры на de_mirage…','Собираем зоны и heatmap…','Строим подсказки «как контрить»…'];
+  const timer = setInterval(()=>{
+    n = Math.min(150, n + Math.floor(Math.random()*16)+6);
+    document.getElementById('demos-count').textContent = n;
+    document.getElementById('load-step').textContent = steps[Math.min(2, Math.floor((n-12)/50))];
+    if(n >= 150){ clearInterval(timer); setTimeout(showMatch, 500); }
+  }, 380);
+}
+
+// ===== РЕАЛЬНЫЙ ПОИСК ЧЕРЕЗ FACEIT API =====
+// Прокси нужен, потому что FACEIT API не разрешает прямые запросы из открытого локального файла (CORS)
+const FACEIT_KEY = 'cb7f35a6-3e8b-4eeb-a847-749fa00213b4';
+const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
+const FACEIT_BASE = 'https://open.faceit.com/data/v4';
+
+async function faceitGet(path){
+  const url = FACEIT_BASE + path;
+  try{
+    const direct = await fetch(url, { headers: { 'Authorization': 'Bearer ' + FACEIT_KEY } });
+    if(direct.ok) return { ok:true, data: await direct.json() };
+    if(direct.status === 404) return { ok:false, code:404 };
+    throw new Error('direct ' + direct.status);
+  } catch(e1){
+    // Фолбэк через CORS-прокси
+    const r = await fetch(CORS_PROXY + encodeURIComponent(url));
+    if(!r.ok){
+      if(r.status === 404) return { ok:false, code:404 };
+      throw new Error('proxy ' + r.status);
+    }
+    return { ok:true, data: await r.json() };
+  }
+}
+
+async function searchPlayer(){
+  const nick = document.getElementById('search-input').value.trim();
+  if(!nick){ toast('Введи ник игрока FACEIT'); return; }
+  const resBox = document.getElementById('search-result');
+  resBox.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px">Ищем «' + nick + '» на FACEIT…</div>';
+  try{
+    const res = await faceitGet('/players?nickname=' + encodeURIComponent(nick));
+    if(!res.ok){
+      const code = res.code || '';
+      resBox.innerHTML = '<div style="text-align:center;padding:30px;color:var(--bad);font-size:13px">Игрок «' + nick + '» не найден на FACEIT 😕' + (code?(' (код ' + code + ')'):'') + '<br><span style="color:var(--muted);font-size:11.5px">Проверь написание ника</span></div>';
+      return;
+    }
+    const p = res.data;
+    const cs2 = p.games && p.games.cs2 ? p.games.cs2 : null;
+    const lvl = cs2 ? cs2.skill_level : '?';
+    const elo = cs2 ? cs2.faceit_elo : '?';
+    const flag = { 'ru':'🇷🇺','ua':'🇺🇦','kz':'🇰🇿','by':'🇧🇾','pl':'🇵🇱','de':'🇩🇪','tr':'🇹🇷','us':'🇺🇸','gb':'🇬🇧','fr':'🇫🇷' }[p.country] || '🌍';
+    resBox.innerHTML = `
+      <div class="enemy" style="animation:appear .4s both">
+        <div class="lvl">LVL ${lvl} · ${elo} ELO</div>
+        <div class="e-head">
+          <div class="e-ava">${p.nickname[0].toUpperCase()}</div>
+          <div>
+            <div class="e-name">${p.nickname} ${flag}</div>
+            <div class="e-sub">FACEIT ID: <b>${p.player_id.slice(0,8)}…</b></div>
+          </div>
+        </div>
+        <div class="concl" style="margin-top:4px">✅ Реальные данные из FACEIT API — Level ${lvl}, ELO ${elo}. Профиль найден и доступен для скаутинга!</div>
+      </div>
+    `;
+    toast('Игрок найден: ' + p.nickname + ' · LVL ' + lvl);
+  } catch(e){
+    resBox.innerHTML = '<div style="text-align:center;padding:30px;color:var(--bad);font-size:13px">Ошибка соединения с FACEIT 😢<br><span style="color:var(--muted);font-size:11.5px">Проверь интернет и попробуй ещё раз</span></div>';
+  }
+}
+
+function showMatch(){
+  gotoScreen('screen-match');
+  document.getElementById('bottom-nav').style.display = 'flex';
+  renderEnemies();
+}
+
+function gotoScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+
+function setNav(el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderEnemies(){
+  const grid = document.getElementById('enemies');
+  grid.innerHTML = '';
+  enemies.forEach((e, i)=>{
+    const card = document.createElement('div');
+    card.className = 'enemy';
+    card.style.animation = `appear .5s ${i*0.1}s both`;
+    const spots = e.zones.map(z=>`<div class="spot ${z.type}" style="left:${z.x}%;top:${z.y}%" data-tip="${z.tip}"></div>`).join('');
+    const nades = e.nades.map(n=>`<div class="nade">${n.n} · <span class="t">${n.t}</span></div>`).join('');
+    const habits = e.habits.map(h=>`<li>${h}</li>`).join('');
+    card.innerHTML = `
+      <div class="lvl">LVL ${e.lvl} · ${e.elo}</div>
+      <div class="e-head">
+        <div class="e-ava">${e.nick[0].toUpperCase()}</div>
+        <div>
+          <div class="e-name">${e.nick}</div>
+          <div class="e-sub">K/D <b>${e.kd}</b> · игр на карте: <b>${e.maps}</b></div>
+        </div>
+      </div>
+      <div class="radar">
+        <div class="map-name">de_mirage</div>
+        ${spots}
+        <div class="zone">heatmap · последние 30 игр</div>
+      </div>
+      <div class="nades">${nades}</div>
+      <ul class="habits">${habits}</ul>
+      <div class="concl">💡 ${e.concl}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openSub(){ document.getElementById('sub-overlay').classList.add('show'); }
+function closeSub(ev){ if(ev.target.classList.contains('sub-overlay') || ev.target.classList.contains('close-sub')) document.getElementById('sub-overlay').classList.remove('show'); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// часы в статусбаре
+function tick(){ const d = new Date(); document.getElementById('clock').textContent = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0'); }
+tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
