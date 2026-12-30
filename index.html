@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Никита Козловский — сайты и Telegram-боты под ключ</title>
+<style>
+  :root{
+    --bg:#0c0c10; --card:#14141b; --line:#262633; --gold:#d4af37; --gold2:#f3d47c;
+    --text:#eaeaf0; --muted:#9a9aa8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+
+  header{position:sticky;top:0;z-index:10;background:rgba(12,12,16,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-weight:700;letter-spacing:1px}
+  .logo span{color:var(--gold)}
+  nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:14px;transition:.2s}
+  nav a:hover{color:var(--gold)}
+
+  .hero{padding:90px 0 60px;text-align:center;background:
+    radial-gradient(500px 260px at 70% 20%, rgba(212,175,55,.12), transparent), var(--bg)}
+  .avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#1c1c26,#2c2c3c);border:2px solid var(--gold)}
+  h1{font-size:40px;margin-bottom:14px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:520px;margin:0 auto 30px;font-size:17px;line-height:1.55}
+  .btn{display:inline-block;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a1a10;font-weight:700;padding:14px 32px;border-radius:28px;text-decoration:none;transition:.25s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,175,55,.35)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--gold);color:var(--gold);margin-left:12px}
+  .btn.ghost:hover{background:rgba(212,175,55,.1)}
+
+  section{padding:70px 0}
+  h2{text-align:center;font-size:30px;margin-bottom:8px}
+  .sub{text-align:center;color:var(--muted);margin-bottom:44px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;transition:.3s}
+  .card:hover{transform:translateY(-5px);border-color:var(--gold)}
+  .icon{font-size:36px;margin-bottom:14px}
+  .card h3{font-size:18px;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:10px}
+  .tagline{display:inline-block;color:var(--gold);font-size:13px;font-weight:600}
+
+  .works{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  .work{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.3s}
+  .work:hover{transform:translateY(-5px);border-color:var(--gold)}
+  .work-top{height:130px;display:flex;align-items:center;justify-content:center;font-size:56px}
+  .w1{background:linear-gradient(135deg,#1c1c26,#2a2a3a)}
+  .w2{background:linear-gradient(135deg,#241f2c,#3a2f4a)}
+  .w3{background:linear-gradient(135deg,#1e2830,#2c4a56)}
+  .work-body{padding:22px}
+  .work-body h3{margin-bottom:6px}
+  .work-body .who{color:var(--gold);font-size:13px;margin-bottom:10px}
+  .work-body p{color:var(--muted);font-size:14px;line-height:1.5}
+
+  .price-row{display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:6px}
+  .price-row b{font-size:16px}
+  .price-row .d{color:var(--muted);font-size:13px;flex-basis:100%}
+  .price-row span{color:var(--gold);font-weight:700;white-space:nowrap}
+  .note{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;counter-reset:st}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative}
+  .step::before{counter-increment:st;content:counter(st);position:absolute;top:-12px;left:20px;width:28px;height:28px;border-radius:50%;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a1a10;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .step h4{margin:8px 0 8px;font-size:15px}
+  .step p{color:var(--muted);font-size:13px;line-height:1.5}
+
+  .contact-box{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:40px;text-align:center}
+  .contact-box h2{margin-bottom:10px}
+  .contact-box p{color:var(--muted);margin-bottom:26px;font-size:15px}
+  .tg{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#1a1a10;font-weight:700;padding:14px 34px;border-radius:28px;text-decoration:none;font-size:16px;transition:.25s}
+  .tg:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,175,55,.35)}
+  .phone{display:block;margin-top:16px;color:var(--muted);font-size:15px;text-decoration:none}
+  .phone b{color:var(--text)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:13px}
+
+  .fade{opacity:0;transform:translateY(28px);transition:.7s}
+  .fade.show{opacity:1;transform:none}
+
+  @media(max-width:640px){
+    h1{font-size:30px}
+    nav a{display:none}
+    .btn.ghost{margin-left:0;margin-top:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">НИКИТА <span>КОЗЛОВСКИЙ</span></div>
+    <div>
+      <a href="#services">Услуги</a>
+      <a href="#works">Примеры</a>
+      <a href="#prices">Цены</a>
+      <a href="#contact">Контакты</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="avatar">👨‍💻</div>
+    <h1>Сайты и Telegram-боты <em>под ключ</em></h1>
+    <p>Привет! Меня зовут Никита. Я создаю сайты и ботов для малого бизнеса: кофейни, пекарни, бары, автосервисы, салоны. Вы просто описываете задачу — через неделю у вас рабочий инструмент, который приводит клиентов.</p>
+    <a href="#contact" class="btn">Обсудить проект</a>
+    <a href="#works" class="btn ghost">Смотреть примеры</a>
+  </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <h2>Что я делаю</h2>
+    <p class="sub">Простые инструменты, которые приносят клиентов</p>
+    <div class="grid">
+      <div class="card fade">
+        <div class="icon">🌐</div>
+        <h3>Сайты для бизнеса</h3>
+        <p>Лендинги, сайты-визитки, интернет-магазины. Меню, прайс, фото, отзывы, кнопка «Позвонить» — всё, что нужно клиенту, чтобы выбрать вас.</p>
+        <span class="tagline">от 15 000 ₽</span>
+      </div>
+      <div class="card fade">
+        <div class="icon">🤖</div>
+        <h3>Telegram-боты</h3>
+        <p>Запись клиентов, предзаказы, показ меню, приём заявок. Клиент жмёт кнопку — вы получаете заказ. Без пропущенных звонков.</p>
+        <span class="tagline">от 10 000 ₽</span>
+      </div>
+      <div class="card fade">
+        <div class="icon">⚙️</div>
+        <h3>Доработка и поддержка</h3>
+        <p>Правки на существующих сайтах, подключение домена и хостинга, наполнение контентом, обучение — всё под ключ.</p>
+        <span class="tagline">от 1 500 ₽</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="works">
+  <div class="wrap">
+    <h2>Примеры работ</h2>
+    <p class="sub">Демо-проекты, показывающие уровень</p>
+    <div class="works">
+      <div class="work fade">
+        <div class="work-top w1">🚗</div>
+        <div class="work-body">
+          <h3>Лендинг автосалона</h3>
+          <div class="who">Aurum Motors · премиум-автосалон</div>
+          <p>Каталог автомобилей, преимущества, запись на тест-драйв с формой заявки. Тёмно-золотой стиль, анимации, адаптив под телефоны.</p>
+        </div>
+      </div>
+      <div class="work fade">
+        <div class="work-top w2">☕</div>
+        <div class="work-body">
+          <h3>Бот для кофейни</h3>
+          <div class="who">Предзаказы и меню</div>
+          <p>Меню с кнопками, корзина, предзаказ напитков к определённому времени, уведомления владельцу о каждом заказе.</p>
+        </div>
+      </div>
+      <div class="work fade">
+        <div class="work-top w3">🔧</div>
+        <div class="work-body">
+          <h3>Бот записи для сервиса</h3>
+          <div class="who">Автосервис / салон</div>
+          <p>Клиент выбирает услугу, день и время — запись попадает в календарь. Напоминания снижают «невыходы» на 40%.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prices">
+  <div class="wrap" style="max-width:720px">
+    <h2>Цены</h2>
+    <p class="sub">Честно и без звёздочек</p>
+    <div class="price-row fade"><b>Лендинг (продающая страница)</b><span>15 000 – 30 000 ₽</span><span class="d">До 7 блоков: услуги, цены, отзывы, форма заявки</span></div>
+    <div class="price-row fade"><b>Сайт-визитка</b><span>25 000 – 40 000 ₽</span><span class="d">3–5 страниц под ваш бизнес</span></div>
+    <div class="price-row fade"><b>Интернет-магазин</b><span>50 000 – 120 000 ₽</span><span class="d">Каталог, корзина, заказы, админ-панель</span></div>
+    <div class="price-row fade"><b>Telegram-бот (простой)</b><span>10 000 – 15 000 ₽</span><span class="d">Меню, кнопки, автоответы</span></div>
+    <div class="price-row fade"><b>Бот записи / заказов</b><span>15 000 – 35 000 ₽</span><span class="d">Календарь, уведомления, приём оплат</span></div>
+    <div class="price-row fade"><b>Правки и доработки</b><span>от 1 500 ₽/час</span><span class="d">Быстро, по готовым проектам</span></div>
+    <p class="note">Точную цену называю бесплатно после короткого обсуждения задачи. Первые 2 проекта для соседей — со скидкой 😉</p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Как мы работаем</h2>
+    <p class="sub">Прозрачно на каждом шаге</p>
+    <div class="steps">
+      <div class="step fade"><h4>Знакомимся</h4><p>Созваниваемся или списываемся. Вы рассказываете задачу — я предлагаю решение и цену.</p></div>
+      <div class="step fade"><h4>Делаю и показываю</h4><p>Через несколько дней вы видите рабочий макет. Правим до полного «да!».</p></div>
+      <div class="step fade"><h4>Запускаю</h4><p>Публикую сайт, подключаю домен, запускаю бота. Отдаю доступы и инструкцию.</p></div>
+      <div class="step fade"><h4>Поддерживаю</h4><p>Остаюсь на связи: правки, вопросы, развитие проекта.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box fade">
+      <h2>Обсудим ваш проект?</h2>
+      <p>Напишите пару слов о вашей задаче — отвечу в течение часа и назову точную цену бесплатно.</p>
+      <a href="https://t.me/wexi483" class="tg">✈️ Написать в Telegram</a>
+      <a href="tel:+79055159398" class="phone">или позвонить: <b>+7 905 515-93-98</b></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 Никита Козловский · Сайты и Telegram-боты под ключ</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('show');
+  }), {threshold:.12});
+  document.querySelectorAll('.fade').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
